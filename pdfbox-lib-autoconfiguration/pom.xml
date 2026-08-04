@@ -4,7 +4,7 @@
     <parent>
         <groupId>io.github.bbenguo</groupId>
         <artifactId>pdfbox-lib</artifactId>
-        <version>1.2-SNAPSHOT</version>
+        <version>1.2.1</version>
     </parent>
     <artifactId>pdfbox-lib-autoconfiguration</artifactId>
     <name>Archetype - pdfbox-lib-autoconfiguration</name>
