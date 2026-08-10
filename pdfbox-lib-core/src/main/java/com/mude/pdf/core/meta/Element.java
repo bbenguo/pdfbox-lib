@@ -54,6 +54,12 @@ public class Element implements Serializable {
     private String color;
     private String backgroundColor;
 
+    /**
+     * 二维码纠错等级和静区宽度（模块数）。
+     */
+    private Type.ErrorCorrectionLevel errorCorrectionLevel;
+    private Integer margin;
+
 
     private boolean printable;
 

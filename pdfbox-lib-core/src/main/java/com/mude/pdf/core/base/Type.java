@@ -51,4 +51,9 @@ public interface Type {
         Resize,
         horizontal
     }
+
+    /**
+     * 二维码纠错等级。
+     */
+    enum ErrorCorrectionLevel {L, M, Q, H}
 }

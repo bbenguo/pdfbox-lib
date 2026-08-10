@@ -35,7 +35,7 @@
 <dependency>
     <groupId>io.github.bbenguo</groupId>
     <artifactId>pdfbox-lib-core</artifactId>
-    <version>1.2.2</version>
+    <version>1.2.3</version>
 </dependency>
 ```
 
@@ -44,7 +44,7 @@
 ```bash
 git clone https://github.com/bbenguo/pdfbox-lib.git
 cd pdfbox-lib
-git switch 1.2.2
+git switch 1.2.3
 mvn -pl pdfbox-lib-core -am install
 ```
 
@@ -191,6 +191,8 @@ public class GiftCardExample {
 | `name` | 元素名称，用于错误定位 |
 | `color` | 前景色，建议使用 `#RRGGBB` |
 | `backgroundColor` | 背景色，目前主要用于二维码 |
+| `errorCorrectionLevel` | 二维码纠错等级：`L`、`M`、`Q`、`H` |
+| `margin` | 二维码静区宽度，单位为二维码模块 |
 | `fontName`、`fontSize` | 字体键和字号 |
 | `fontStyle` | `Regular`、`Bold`、`Under_Line`、`Italic`，用于组成字体加载键 |
 | `alignment` | `Left`、`Center`、`Right` |
@@ -234,12 +236,15 @@ Element qrCode = element(Type.Element.QR_Code, 10, 10, 25, 25);
 qrCode.setKey("qrCode");
 qrCode.setColor("#101010");
 qrCode.setBackgroundColor("#F8F2DF");
+qrCode.setErrorCorrectionLevel(Type.ErrorCorrectionLevel.M);
+qrCode.setMargin(2);
 ```
 
 - `color` 是二维码模块颜色，默认 `#000000`。
 - `backgroundColor` 是完整二维码画布背景色，默认 `#FFFFFF`。
 - 支持 `#RGB`、`#RRGGBB` 和 `#RRGGBBAA` 格式；非法颜色会回退为默认黑白色。
 - 从 `1.2.2` 开始，ZXing `EncodeHintType.MARGIN` 默认为 `1`。
+- `errorCorrectionLevel` 和 `margin` 可在模板元素中配置；旧模板缺少字段时分别使用 `L` 和 `1`。
 - 为保证扫码稳定性，前景色和背景色应保持足够对比度，不建议使用透明背景或低对比度配色。
 
 ## 图片来源
@@ -337,6 +342,13 @@ mvn -pl pdfbox-lib-core -am install
 ```
 
 ## 版本说明
+
+### 1.2.3
+
+- 修复二维码有效模块在背景区域内上下、左右不居中的问题。
+- 二维码矩阵严格使用完整模块倍数输出，保证四周静区宽度一致。
+- 二维码纠错等级支持模板配置，默认值保持为 `L`。
+- 二维码静区宽度支持模板配置，默认值保持为 `1`。
 
 ### 1.2.2
 
