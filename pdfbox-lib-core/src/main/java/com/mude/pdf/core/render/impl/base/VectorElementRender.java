@@ -20,6 +20,7 @@ import org.apache.batik.transcoder.TranscoderException;
 import org.apache.batik.transcoder.TranscoderInput;
 import org.apache.batik.transcoder.TranscoderOutput;
 import org.apache.batik.transcoder.image.PNGTranscoder;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
@@ -49,7 +50,7 @@ public abstract class VectorElementRender extends ElementRender {
             return;
         }
 
-        String svg = convertToSvg(bitMatrix, element.getColor());
+        String svg = convertToSvg(bitMatrix, element);
         rendSvg(pageRenderHandler, constrain, svg);
 //        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 //        MatrixToImageWriter.writeToStream(bitMatrix,"png", byteArrayOutputStream);
@@ -76,7 +77,7 @@ public abstract class VectorElementRender extends ElementRender {
         return value;
     }
 
-    private String convertToSvg(BitMatrix bitMatrix, String color) {
+    protected String convertToSvg(BitMatrix bitMatrix, Element element) {
 
         StringBuilder sbPath = new StringBuilder();
         int width = bitMatrix.getWidth();
@@ -92,11 +93,24 @@ public abstract class VectorElementRender extends ElementRender {
         }
 
         StringBuilder sb = new StringBuilder();
+        String color = normalizeColor(element.getColor(), "#000000");
+        String defaultBackgroundColor = element.getType() == Type.Element.QR_Code ? "#FFFFFF" : null;
+        String backgroundColor = normalizeColor(element.getBackgroundColor(), defaultBackgroundColor);
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" viewBox=\"0 0 ").append(width).append(" ").append(height).append("\" stroke=\"none\">\n");
+        if (StringUtils.isNotBlank(backgroundColor)) {
+            sb.append("<rect width=\"100%\" height=\"100%\" fill=\"").append(backgroundColor).append("\"/>\n");
+        }
         sb.append("<path class=\"black\"  d=\"").append(sbPath).append("\" fill=\"").append(color).append("\"/>\n");
         sb.append("</svg>\n");
         return sb.toString();
+    }
+
+    private String normalizeColor(String color, String fallback) {
+        if (StringUtils.isBlank(color)) {
+            return fallback;
+        }
+        return color.matches("^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$") ? color : fallback;
     }
 
     protected void rendSvg(PageRender.PageRenderHandler pageRenderHandler, Constrain constrain, String svgContent) throws IOException {

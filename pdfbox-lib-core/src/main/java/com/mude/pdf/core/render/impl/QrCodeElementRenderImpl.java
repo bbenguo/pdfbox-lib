@@ -29,7 +29,7 @@ public class QrCodeElementRenderImpl extends VectorElementRender {
         final Map<EncodeHintType, Object> hints = new HashMap<>();
         hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.L);
         hints.put(EncodeHintType.CHARACTER_SET, StandardCharsets.UTF_8.name());
-        hints.put(EncodeHintType.MARGIN, 0);
+        hints.put(EncodeHintType.MARGIN, 1);
         int size = (int) Math.min(widthInPoints, heightInPoints);
         return new QrCodeWriterImpl().encode(contents, BarcodeFormat.QR_CODE, size, size, hints);
     }
@@ -37,7 +37,8 @@ public class QrCodeElementRenderImpl extends VectorElementRender {
 
     public static class QrCodeWriterImpl implements Writer {
 
-        private static final int QUIET_ZONE_SIZE = 4;
+        private static final int QUIET_ZONE_SIZE = 1;
+        private static final int MAX_QUIET_ZONE_SIZE = 4;
 
         @Override
         public BitMatrix encode(String contents, BarcodeFormat format, int width, int height) throws WriterException {
@@ -109,7 +110,7 @@ public class QrCodeElementRenderImpl extends VectorElementRender {
 
                 int padding, tmpValue;
                 // 计算边框留白
-                padding = (minSize - qrWidth * scale) / QUIET_ZONE_SIZE * quietZone;
+                padding = (minSize - qrWidth * scale) / MAX_QUIET_ZONE_SIZE * quietZone;
                 tmpValue = qrWidth * scale + padding;
                 if (width == height) {
                     width = tmpValue;
