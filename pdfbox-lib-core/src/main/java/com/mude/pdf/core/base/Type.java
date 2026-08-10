@@ -26,7 +26,7 @@ public interface Type {
     /**
      * 元素类型
      */
-    enum Element {Label, Line, Text, QR_Code, Bar_Code, Image, SVG, Checkbox, Water_Mark}
+    enum Element {Label, Line, Rectangle, Text, QR_Code, Bar_Code, Image, SVG, Checkbox, Water_Mark}
 
     /**
      * 对齐方式
@@ -51,4 +51,9 @@ public interface Type {
         Resize,
         horizontal
     }
+
+    /**
+     * 二维码纠错等级。
+     */
+    enum ErrorCorrectionLevel {L, M, Q, H}
 }

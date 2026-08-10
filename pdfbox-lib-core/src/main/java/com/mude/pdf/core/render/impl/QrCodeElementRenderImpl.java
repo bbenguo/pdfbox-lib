@@ -11,6 +11,7 @@ import com.google.zxing.qrcode.encoder.ByteMatrix;
 import com.google.zxing.qrcode.encoder.Encoder;
 import com.google.zxing.qrcode.encoder.QRCode;
 import com.mude.pdf.core.meta.Element;
+import com.mude.pdf.core.base.Type;
 import com.mude.pdf.core.render.impl.base.VectorElementRender;
 import org.apache.commons.lang3.StringUtils;
 
@@ -20,6 +21,9 @@ import java.util.Map;
 
 public class QrCodeElementRenderImpl extends VectorElementRender {
 
+    private static final Type.ErrorCorrectionLevel DEFAULT_ERROR_CORRECTION_LEVEL = Type.ErrorCorrectionLevel.L;
+    private static final int DEFAULT_MARGIN = 1;
+
     @Override
     protected BitMatrix rend(float widthInPoints, float heightInPoints, Element element, JSONObject data) throws WriterException {
         String contents = data.getString(element.getKey());
@@ -27,9 +31,16 @@ public class QrCodeElementRenderImpl extends VectorElementRender {
             contents = element.getContent();
         }
         final Map<EncodeHintType, Object> hints = new HashMap<>();
-        hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.L);
+        Type.ErrorCorrectionLevel configuredLevel = element.getErrorCorrectionLevel() == null
+                ? DEFAULT_ERROR_CORRECTION_LEVEL
+                : element.getErrorCorrectionLevel();
+        int configuredMargin = element.getMargin() == null ? DEFAULT_MARGIN : element.getMargin();
+        if (configuredMargin < 0 || configuredMargin > 16) {
+            throw new IllegalArgumentException("QR code margin must be between 0 and 16");
+        }
+        hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.valueOf(configuredLevel.name()));
         hints.put(EncodeHintType.CHARACTER_SET, StandardCharsets.UTF_8.name());
-        hints.put(EncodeHintType.MARGIN, 0);
+        hints.put(EncodeHintType.MARGIN, configuredMargin);
         int size = (int) Math.min(widthInPoints, heightInPoints);
         return new QrCodeWriterImpl().encode(contents, BarcodeFormat.QR_CODE, size, size, hints);
     }
@@ -37,7 +48,7 @@ public class QrCodeElementRenderImpl extends VectorElementRender {
 
     public static class QrCodeWriterImpl implements Writer {
 
-        private static final int QUIET_ZONE_SIZE = 4;
+        private static final int QUIET_ZONE_SIZE = DEFAULT_MARGIN;
 
         @Override
         public BitMatrix encode(String contents, BarcodeFormat format, int width, int height) throws WriterException {
@@ -101,34 +112,12 @@ public class QrCodeElementRenderImpl extends VectorElementRender {
             int qrWidth = inputWidth + (quietZone * 2);
             int qrHeight = inputHeight + (quietZone * 2);
 
-
-            // 白边过多时, 缩放
-            int minSize = Math.min(width, height);
-            int scale = calculateScale(qrWidth, minSize);
-            if (scale > 0) {
-
-                int padding, tmpValue;
-                // 计算边框留白
-                padding = (minSize - qrWidth * scale) / QUIET_ZONE_SIZE * quietZone;
-                tmpValue = qrWidth * scale + padding;
-                if (width == height) {
-                    width = tmpValue;
-                    height = tmpValue;
-                } else if (width > height) {
-                    width = width * tmpValue / height;
-                    height = tmpValue;
-                } else {
-                    height = height * tmpValue / width;
-                    width = tmpValue;
-                }
-            }
-
-            int outputWidth = Math.max(width, qrWidth);
-            int outputHeight = Math.max(height, qrHeight);
-
-            int multiple = Math.min(outputWidth / qrWidth, outputHeight / qrHeight);
-            int leftPadding = (outputWidth - (inputWidth * multiple)) / 2;
-            int topPadding = (outputHeight - (inputHeight * multiple)) / 2;
+            // 输出尺寸只保留完整模块倍数，避免无法整除的余量集中在右侧和下侧。
+            int multiple = Math.max(1, Math.min(width / qrWidth, height / qrHeight));
+            int outputWidth = qrWidth * multiple;
+            int outputHeight = qrHeight * multiple;
+            int leftPadding = quietZone * multiple;
+            int topPadding = quietZone * multiple;
 
             BitMatrix output = new BitMatrix(outputWidth, outputHeight);
 
@@ -142,29 +131,6 @@ public class QrCodeElementRenderImpl extends VectorElementRender {
             }
 
             return output;
-        }
-
-
-        /**
-         * 如果留白超过15% , 则需要缩放
-         * (15% 可以根据实际需要进行修改)
-         *
-         * @param qrCodeSize 二维码大小
-         * @param expectSize 期望输出大小
-         * @return 返回缩放比例, <= 0 则表示不缩放, 否则指定缩放参数
-         */
-        private int calculateScale(int qrCodeSize, int expectSize) {
-            if (qrCodeSize >= expectSize) {
-                return 0;
-            }
-
-            int scale = expectSize / qrCodeSize;
-            int abs = expectSize - scale * qrCodeSize;
-            if (abs < expectSize * 0.15) {
-                return 0;
-            }
-
-            return scale;
         }
     }
 }

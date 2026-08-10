@@ -18,6 +18,7 @@ public class ElementRenderManager {
         RENDER_MAP.put(Type.Element.QR_Code, new QrCodeElementRenderImpl());
         RENDER_MAP.put(Type.Element.Bar_Code, new BarCodeElementRenderImpl());
         RENDER_MAP.put(Type.Element.Line, new LineElementRenderImpl());
+        RENDER_MAP.put(Type.Element.Rectangle, new RectangleElementRenderImpl());
         RENDER_MAP.put(Type.Element.Image, new ImageElementRenderImpl());
         RENDER_MAP.put(Type.Element.SVG, new SvgElementRenderImpl());
         RENDER_MAP.put(Type.Element.Checkbox, new CheckboxElementRenderImpl());
