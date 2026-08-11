@@ -42,6 +42,14 @@ public class Element implements Serializable {
     private Type.Align alignment;
 
     private int fontSize;
+    /**
+     * 行间距，使用字号的倍数表示。未设置时默认为 1.5。
+     */
+    private Float lineSpacing;
+    /**
+     * 字间距，单位为 pt。未设置时默认为 0。
+     */
+    private Float letterSpacing;
     private String fontName;
     private List<Type.Style> fontStyle;
     private FontResizeSetting dynamicFontSize;
