@@ -20,8 +20,8 @@ import java.util.List;
 
 public abstract class TextElementRender extends ElementRender {
 
-    // 1.5倍行距
-    private static final float LINE_HEIGHT_RATIO = 1.5f;
+    public static final float DEFAULT_LINE_SPACING = 1.5f;
+    public static final float DEFAULT_LETTER_SPACING = 0.0f;
 
     @Override
     protected void applyRend(PageRender.PageRenderHandler pageRenderHandler, Constrain constrain, Element element, JSONObject data, Result defaultResult) throws IOException {
@@ -40,10 +40,17 @@ public abstract class TextElementRender extends ElementRender {
         content = stringBuilder.toString();
 
         float fontSize = element.getFontSize() * pageRenderHandler.getFileRenderHandler().getRatio();
-        TextResult textResult = getTextResult(element, content, font, constrain.getW(), fontSize, constrain.getH());
-        float lineHeight = getTextLineHeight(font, textResult.getFontSize());
-        float startY = constrain.getOffsetY() - constrain.getH() / 2.0f + lineHeight * textResult.getTexts().size() / 2.0f - lineHeight * LINE_HEIGHT_RATIO / 2.0f;
+        float renderRatio = pageRenderHandler.getFileRenderHandler().getRatio();
+        TextResult textResult = getTextResult(element, content, font, constrain.getW(), fontSize, constrain.getH(), renderRatio);
+        float lineHeight = getTextLineHeight(element, textResult.getFontSize());
+        float totalHeight = lineHeight * textResult.getTexts().size();
+        float ascent = font.getFontDescriptor().getAscent() / 1000.0f * textResult.getFontSize();
+        float descent = font.getFontDescriptor().getDescent() / 1000.0f * textResult.getFontSize();
+        float glyphHeight = ascent - descent;
+        float firstLineTop = constrain.getOffsetY() - (constrain.getH() - totalHeight) / 2.0f;
+        float startY = firstLineTop - (lineHeight - glyphHeight) / 2.0f - ascent;
         contentStream.setFont(font, textResult.getFontSize());
+        contentStream.setCharacterSpacing(getLetterSpacing(element, renderRatio));
         float[] color = ColorUtil.getRgbColorInFloat(element.getColor());
         contentStream.setNonStrokingColor(color[0], color[1], color[2]);
 
@@ -51,12 +58,12 @@ public abstract class TextElementRender extends ElementRender {
         float xLeading = 0.0f;
         for (String text : textResult.getTexts()) {
             if (index == 0) {
-                xLeading =  getStartX(font, textResult.getFontSize(), text, element.getAlignment(), constrain.getW());
+                xLeading = getStartX(element, font, textResult.getFontSize(), text, element.getAlignment(), constrain.getW(), renderRatio);
                 float startX = constrain.getOffsetX() + xLeading;
                 contentStream.newLineAtOffset(startX, startY);
             }
             else {
-                float tmpXLeading = getStartX(font, textResult.getFontSize(), text, element.getAlignment(), constrain.getW());
+                float tmpXLeading = getStartX(element, font, textResult.getFontSize(), text, element.getAlignment(), constrain.getW(), renderRatio);
                 float diff =  tmpXLeading - xLeading;
                 xLeading = tmpXLeading;
                 contentStream.newLineAtOffset(diff, -lineHeight);
@@ -96,8 +103,8 @@ public abstract class TextElementRender extends ElementRender {
         }
     }
 
-    private float getStartX(PDFont font, float fontSize, String text, Type.Align align, float width) throws IOException {
-        float textWidth = fontSize * font.getStringWidth(text) / 1000.0f;
+    private float getStartX(Element element, PDFont font, float fontSize, String text, Type.Align align, float width, float renderRatio) throws IOException {
+        float textWidth = getTextLineWidth(element, font, fontSize, text, renderRatio);
         float diff = width - textWidth;
         if (align == Type.Align.Right) {
             return diff;
@@ -109,14 +116,28 @@ public abstract class TextElementRender extends ElementRender {
         return 0.0f;
     }
 
-    protected float getTextLineHeight(PDFont font, float fontSize) {
-        return fontSize * font.getFontDescriptor().getCapHeight() / 1000.0f * LINE_HEIGHT_RATIO;
-    }
-    protected float getTextLineWidth(PDFont font, float fontSize, String text) throws IOException {
-        return fontSize * font.getStringWidth(text) / 1000.0f;
+    protected float getTextLineHeight(Element element, float fontSize) {
+        return fontSize * getLineSpacing(element);
     }
 
-    protected abstract TextResult getTextResult(Element element, String content, PDFont font, float lineWidth, float fontSize, float maxHeight) throws IOException;
+    protected float getTextLineWidth(Element element, PDFont font, float fontSize, String text, float renderRatio) throws IOException {
+        float glyphWidth = fontSize * font.getStringWidth(text) / 1000.0f;
+        return glyphWidth + Math.max(0, text.codePointCount(0, text.length()) - 1) * getLetterSpacing(element, renderRatio);
+    }
+
+    protected float getLineSpacing(Element element) {
+        Float value = element.getLineSpacing();
+        return value == null || !Float.isFinite(value) || value <= 0 ? DEFAULT_LINE_SPACING : value;
+    }
+
+    protected float getLetterSpacing(Element element, float renderRatio) {
+        Float value = element.getLetterSpacing();
+        float spacing = value == null || !Float.isFinite(value) ? DEFAULT_LETTER_SPACING : value;
+        return spacing * renderRatio;
+    }
+
+    protected abstract TextResult getTextResult(Element element, String content, PDFont font, float lineWidth,
+                                                float fontSize, float maxHeight, float renderRatio) throws IOException;
 
 
     @Setter

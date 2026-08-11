@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.bbenguo</groupId>
     <artifactId>pdfbox-lib</artifactId>
-    <version>1.2.3</version>
+    <version>1.2.4</version>
     <packaging>pom</packaging>
     <name>Archetype - pdfbox-lib</name>
     <url>http://maven.apache.org</url>

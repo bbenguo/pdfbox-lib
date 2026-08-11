@@ -10,7 +10,7 @@
 - 支持预览、打印两种渲染模式。
 - 支持文字、标签、横线、矩形、图片、SVG、二维码、条形码和复选框元素。
 - 支持按元素 `key` 从业务 JSON 中动态取值，并在无值时使用元素默认内容。
-- 支持文字对齐、字号、字体样式、自动缩放和自动换行。
+- 支持文字对齐、字号、字体样式、行间距、字间距、自动缩放和自动换行。
 - 支持本地文件、Classpath 和 HTTP(S) 图片。
 - 支持二维码前景色和背景色；从 `1.2.2` 开始，二维码默认白色背景，静区 `MARGIN` 默认为 `1`。
 - 支持 PDF 转分页图片，以及将多页图片按列合并。
@@ -194,6 +194,8 @@ public class GiftCardExample {
 | `errorCorrectionLevel` | 二维码纠错等级：`L`、`M`、`Q`、`H` |
 | `margin` | 二维码静区宽度，单位为二维码模块 |
 | `fontName`、`fontSize` | 字体键和字号 |
+| `lineSpacing` | 行间距，使用字号倍数表示，默认 `1.5` |
+| `letterSpacing` | 字间距，单位 pt，默认 `0`；会参与换行、缩放和对齐计算 |
 | `fontStyle` | `Regular`、`Bold`、`Under_Line`、`Italic`，用于组成字体加载键 |
 | `alignment` | `Left`、`Center`、`Right` |
 | `dynamicFontSize` | 动态字号范围和适配策略 |
@@ -205,7 +207,7 @@ public class GiftCardExample {
 
 | 类型 | 用途 | 主要属性 |
 | --- | --- | --- |
-| `Text` | 动态或默认文字 | `key`、`content`、字体、字号、颜色、对齐、动态字号 |
+| `Text` | 动态或默认文字 | `key`、`content`、字体、字号、行间距、字间距、颜色、对齐、动态字号 |
 | `Label` | 标签文字 | 与文字元素类似 |
 | `Line` | 横线 | 尺寸、颜色、旋转角度 |
 | `Rectangle` | 实心矩形 | 位置、尺寸、颜色 |
