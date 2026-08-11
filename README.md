@@ -35,7 +35,7 @@
 <dependency>
     <groupId>io.github.bbenguo</groupId>
     <artifactId>pdfbox-lib-core</artifactId>
-    <version>1.2.3</version>
+    <version>1.2.4</version>
 </dependency>
 ```
 
@@ -44,7 +44,7 @@
 ```bash
 git clone https://github.com/bbenguo/pdfbox-lib.git
 cd pdfbox-lib
-git switch 1.2.3
+git switch 1.2.4
 mvn -pl pdfbox-lib-core -am install
 ```
 
@@ -344,6 +344,13 @@ mvn -pl pdfbox-lib-core -am install
 ```
 
 ## 版本说明
+
+### 1.2.4
+
+- 文字与标签元素支持配置行间距，使用字号倍数表示，默认值为 `1.5`。
+- 文字与标签元素支持配置字间距，单位为 pt，默认值为 `0`。
+- 字间距统一参与文本测量、自动换行、动态缩放和对齐计算，使编辑器预览与最终 PDF 排版保持一致。
+- Maven 模块版本统一升级为 `1.2.4`。
 
 ### 1.2.3
 
