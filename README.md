@@ -4,6 +4,8 @@
 
 模板统一使用毫米（mm）作为尺寸和坐标单位，坐标原点位于页面左上角，X 轴向右，Y 轴向下，适合证书、标签、礼卡、票据和打印材料等固定版式场景。
 
+`pdfbox-lib` 负责模板到 PDF/图片的渲染，不直接选择操作系统打印机。纸张、方向、进纸盒、单双面、内容在大纸张中的放置位置和硬件进度，应由调用方结合 Java Print Service 或打印机厂商 SDK 处理。
+
 ## 功能
 
 - 支持多页模板及自定义页面尺寸。
@@ -301,6 +303,22 @@ List<BufferedImage> images = convertor.convert(
 ```
 
 也可以实现 `PageConvertCallback`，将每一页直接写入指定输出流，避免在内存中长期保存全部页面图片。
+
+## 发送到打印机
+
+模板生成的 PDF 页面保持模板原始尺寸。需要把礼卡打印到 A4 左上角时，调用方应使用目标打印机和纸张生成 `PageFormat`，再使用 `PDFPrintable` 的原始尺寸、非居中模式：
+
+```java
+PDFPrintable printable = new PDFPrintable(
+        document,
+        Scaling.ACTUAL_SIZE,
+        false,
+        0,
+        false
+);
+```
+
+最后一个参数 `center=false` 表示从 `PageFormat` 的可打印区域左上角绘制。打印机硬件边距、纸张方向和介质规格仍以驱动返回的数据为准；不要为了贴近物理纸边而绕过驱动声明的可打印区域。
 
 ## 渲染策略
 
